@@ -453,16 +453,16 @@ namespace
 		return placement;
 	}
 
-	CResult InitializeCoordinateConverter(const CSpacePlanningBaseSP& alg, CSpacePlanningCoordinateConverterSP& converter)
+	CResult InitializeCoordinateConverter(const CSpacePlanningBaseSP& spacePlanningBaseSP, CSpacePlanningCoordinateConverterSP& converter)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if((res = alg.GetCoordinateConverter(converter)).IsFail())
+			if((res = spacePlanningBaseSP.GetCoordinateConverter(converter)).IsFail())
 				break;
 
-			for(int32_t i = 0; i < alg.GetBinSpecCount(); ++i)
+			for(int32_t i = 0; i < spacePlanningBaseSP.GetBinSpecCount(); ++i)
 			{
 				const SBinFrame frame = GetBinFrame(i);
 
@@ -473,7 +473,7 @@ namespace
 			if(res.IsFail())
 				break;
 
-			for(int32_t i = 0; i < alg.GetItemSpecCount(); ++i)
+			for(int32_t i = 0; i < spacePlanningBaseSP.GetItemSpecCount(); ++i)
 			{
 				if((res = converter.SetItemPivotNormalized(i, Base::TPoint3<float>(0.5f, 0.5f, 0.5f))).IsFail())
 					break;
@@ -519,13 +519,13 @@ namespace
 		return stCache.st_mtime > stReference.st_mtime;
 	}
 
-	CResult ConfigureAndLearnDefaultModel(CSpacePlanningDynamicSP& alg, const CFLArray<float>& itemChances)
+	CResult ConfigureAndLearnDefaultModel(CSpacePlanningDynamicSP& spacePlanningDynamicSP, const CFLArray<float>& itemChances)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			alg.Clear();
+			spacePlanningDynamicSP.Clear();
 
 			const std::array<SpacePlanning::SBinSpec<float>, i32BinCount> arrDefaultBinSpecs = {{
 				SpacePlanning::SBinSpec<float>{ 9.f, 12.f, 10.f },
@@ -534,7 +534,7 @@ namespace
 
 			for(size_t i = 0; i < arrDefaultBinSpecs.size(); ++i)
 			{
-				if((res = alg.AddBinSpec(arrDefaultBinSpecs[i])).IsFail())
+				if((res = spacePlanningDynamicSP.AddBinSpec(arrDefaultBinSpecs[i])).IsFail())
 					break;
 			}
 
@@ -550,7 +550,7 @@ namespace
 
 			for(size_t i = 0; i < arrDefaultItemSpecs.size(); ++i)
 			{
-				if((res = alg.AddItemSpec(arrDefaultItemSpecs[i])).IsFail())
+				if((res = spacePlanningDynamicSP.AddItemSpec(arrDefaultItemSpecs[i])).IsFail())
 					break;
 			}
 
@@ -558,16 +558,16 @@ namespace
 				break;
 
 			SpacePlanning::SRandomSequenceParameters params(itemChances, 2);
-			if((res = alg.SetRandomSequenceParameters(params)).IsFail() ||
-			   (res = alg.EnableImmediateScoreEvaluation(false)).IsFail())
+			if((res = spacePlanningDynamicSP.SetRandomSequenceParameters(params)).IsFail() ||
+			   (res = spacePlanningDynamicSP.EnableImmediateScoreEvaluation(false)).IsFail())
 				break;
 
-			if((res = alg.Learn()).IsFail() ||
-			   (res = alg.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
-			   (res = alg.Execute()).IsFail())
+			if((res = spacePlanningDynamicSP.Learn()).IsFail() ||
+			   (res = spacePlanningDynamicSP.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
+			   (res = spacePlanningDynamicSP.Execute()).IsFail())
 				break;
 
-			if(!alg.HasValidOptimalStrategy())
+			if(!spacePlanningDynamicSP.HasValidOptimalStrategy())
 				res = EResult_NoResult;
 		}
 		while(false);
@@ -590,35 +590,35 @@ namespace
 		return L"?";
 	}
 
-	const wchar_t* GetStrategyName(const CSpacePlanningBaseSP& alg, SpacePlanning::SSpacePlanningStrategyId sStrategyId)
+	const wchar_t* GetStrategyName(const CSpacePlanningBaseSP& spacePlanningBaseSP, SpacePlanning::SSpacePlanningStrategyId sStrategyId)
 	{
 		SpacePlanning::SStrategyInfo info = {};
-		if(alg.GetStrategyInfo(sStrategyId, info).IsFail() || info.pWcsStrategyName == NULL)
+		if(spacePlanningBaseSP.GetStrategyInfo(sStrategyId, info).IsFail() || info.pWcsStrategyName == NULL)
 			return L"?";
 
 		return info.pWcsStrategyName;
 	}
 
-	CResult LearnOrLoadDefaultModel(CSpacePlanningDynamicSP& alg, CFLArray<float>& itemChances,
+	CResult LearnOrLoadDefaultModel(CSpacePlanningDynamicSP& spacePlanningDynamicSP, CFLArray<float>& itemChances,
 	                                const CFLString<wchar_t>& flsCache, const CFLString<wchar_t>& flsSource)
 	{
 		CResult res = EResult_UnknownError;
 
 		if(IsCacheUpToDate(flsCache, flsSource))
 		{
-			res = alg.Load(flsCache);
+			res = spacePlanningDynamicSP.Load(flsCache);
 
-			if(res.IsOK() && alg.IsLearned() && alg.HasValidOptimalStrategy())
+			if(res.IsOK() && spacePlanningDynamicSP.IsLearned() && spacePlanningDynamicSP.HasValidOptimalStrategy())
 			{
 				SpacePlanning::SRandomSequenceParameters params;
-				if((res = alg.GetRandomSequenceParameters(params)).IsFail())
+				if((res = spacePlanningDynamicSP.GetRandomSequenceParameters(params)).IsFail())
 					return res;
 
 				itemChances = params.itemChances;
 
-				const SpacePlanning::SSpacePlanningStrategyId sSelected = alg.GetSelectedStrategyId();
+				const SpacePlanning::SSpacePlanningStrategyId sSelected = spacePlanningDynamicSP.GetSelectedStrategyId();
 				wprintf(L"Loaded cached model: %s (strategy \"%s\" {%s, %d})\n",
-					flsCache.GetString(), GetStrategyName(alg, sSelected),
+					flsCache.GetString(), GetStrategyName(spacePlanningDynamicSP, sSelected),
 					GetStrategyGroupName(sSelected.eGroup), sSelected.i32IDInStrategy);
 				return res;
 			}
@@ -626,31 +626,31 @@ namespace
 
 		InitializeDefaultSourceItemChances(itemChances);
 
-		if((res = ConfigureAndLearnDefaultModel(alg, itemChances)).IsFail())
+		if((res = ConfigureAndLearnDefaultModel(spacePlanningDynamicSP, itemChances)).IsFail())
 			return res;
 
-		const SpacePlanning::SSpacePlanningStrategyId sOptimal = alg.GetOptimalStrategyId();
-		if((res = alg.SelectStrategy(sOptimal)).IsFail())
+		const SpacePlanning::SSpacePlanningStrategyId sOptimal = spacePlanningDynamicSP.GetOptimalStrategyId();
+		if((res = spacePlanningDynamicSP.SelectStrategy(sOptimal)).IsFail())
 			return res;
 
-		const CResult resSave = alg.Save(flsCache);
+		const CResult resSave = spacePlanningDynamicSP.Save(flsCache);
 		if(resSave.IsFail())
 			wprintf(L"Warning: failed to cache model (%s): %s\n", flsCache.GetString(), resSave.GetString());
 		else
 			wprintf(L"Learned and cached model: %s (strategy \"%s\" {%s, %d})\n",
-				flsCache.GetString(), GetStrategyName(alg, sOptimal),
+				flsCache.GetString(), GetStrategyName(spacePlanningDynamicSP, sOptimal),
 				GetStrategyGroupName(sOptimal.eGroup), sOptimal.i32IDInStrategy);
 
 		return res;
 	}
 
-	CResult LoadRuntimeSpecsFromModel(const CSpacePlanningBaseSP& alg, SRuntimeModelSpecs& modelSpecs)
+	CResult LoadRuntimeSpecsFromModel(const CSpacePlanningBaseSP& spacePlanningBaseSP, SRuntimeModelSpecs& modelSpecs)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if(alg.GetBinSpecCount() < i32BinCount || alg.GetItemSpecCount() <= 0)
+			if(spacePlanningBaseSP.GetBinSpecCount() < i32BinCount || spacePlanningBaseSP.GetItemSpecCount() <= 0)
 			{
 				res = EResult_InvalidData;
 				break;
@@ -658,7 +658,7 @@ namespace
 
 			for(int32_t i = 0; i < i32BinCount; ++i)
 			{
-				if((res = alg.GetBinSpec(i, modelSpecs.arrBinSpecs[i])).IsFail())
+				if((res = spacePlanningBaseSP.GetBinSpec(i, modelSpecs.arrBinSpecs[i])).IsFail())
 					break;
 			}
 
@@ -666,11 +666,11 @@ namespace
 				break;
 
 			modelSpecs.vctItemSpecs.clear();
-			modelSpecs.vctItemSpecs.reserve(static_cast<size_t>(alg.GetItemSpecCount()));
-			for(int32_t i = 0; i < alg.GetItemSpecCount(); ++i)
+			modelSpecs.vctItemSpecs.reserve(static_cast<size_t>(spacePlanningBaseSP.GetItemSpecCount()));
+			for(int32_t i = 0; i < spacePlanningBaseSP.GetItemSpecCount(); ++i)
 			{
 				SpacePlanning::SItemSpec<float> itemSpec = {};
-				if((res = alg.GetItemSpec(i, itemSpec)).IsFail())
+				if((res = spacePlanningBaseSP.GetItemSpec(i, itemSpec)).IsFail())
 					break;
 
 				modelSpecs.vctItemSpecs.push_back(itemSpec);
@@ -695,22 +695,22 @@ namespace
 			lhs.eAllowed == rhs.eAllowed;
 	}
 
-	CResult ValidateSameItemSpecs(const CSpacePlanningBaseSP& alg, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs)
+	CResult ValidateSameItemSpecs(const CSpacePlanningBaseSP& spacePlanningBaseSP, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if(alg.GetItemSpecCount() != static_cast<int32_t>(vctItemSpecs.size()))
+			if(spacePlanningBaseSP.GetItemSpecCount() != static_cast<int32_t>(vctItemSpecs.size()))
 			{
 				res = EResult_Mismatched;
 				break;
 			}
 
-			for(int32_t i = 0; i < alg.GetItemSpecCount(); ++i)
+			for(int32_t i = 0; i < spacePlanningBaseSP.GetItemSpecCount(); ++i)
 			{
 				SpacePlanning::SItemSpec<float> itemSpec = {};
-				if((res = alg.GetItemSpec(i, itemSpec)).IsFail())
+				if((res = spacePlanningBaseSP.GetItemSpec(i, itemSpec)).IsFail())
 					break;
 
 				if(!IsSameItemSpec(itemSpec, vctItemSpecs[static_cast<size_t>(i)]))
@@ -916,17 +916,17 @@ namespace
 		return PushItemObjectAtPose(view3D, converter, itemSpec, i32ItemSpecIndex, i32BinDestination, pose, 0.95f, i32ObjIndex, &vctLocalVertices);
 	}
 
-	CResult RebuildInteractiveState(CSpacePlanningDynamicSP& alg, const std::array<SBinState, i32BinCount>& arrBins, int32_t i32ExcludedBinIndex, int32_t i32ExcludedPlacedIndex)
+	CResult RebuildInteractiveState(CSpacePlanningDynamicSP& spacePlanningDynamicSP, const std::array<SBinState, i32BinCount>& arrBins, int32_t i32ExcludedBinIndex, int32_t i32ExcludedPlacedIndex)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if((res = alg.ClearInteractiveStates()).IsFail())
+			if((res = spacePlanningDynamicSP.ClearInteractiveStates()).IsFail())
 				break;
 
-			if((res = alg.SetExecutionMode(SpacePlanning::EExecutionMode_Interactive)).IsFail() ||
-			   (res = alg.Execute()).IsFail())
+			if((res = spacePlanningDynamicSP.SetExecutionMode(SpacePlanning::EExecutionMode_Interactive)).IsFail() ||
+			   (res = spacePlanningDynamicSP.Execute()).IsFail())
 				break;
 
 			bool bFailed = false;
@@ -939,8 +939,8 @@ namespace
 						continue;
 
 					const SpacePlanning::SPlacementInfo placement = MakePlacementInfo(i32BinIndex, bin.vctItems[i]);
-					if((res = alg.PushItem(placement.i32ItemIndex)).IsFail() ||
-					   (res = alg.AddPlacement(placement)).IsFail())
+					if((res = spacePlanningDynamicSP.PushItem(placement.i32ItemIndex)).IsFail() ||
+					   (res = spacePlanningDynamicSP.AddPlacement(placement)).IsFail())
 					{
 						bFailed = true;
 						break;
@@ -961,7 +961,7 @@ namespace
 		return res;
 	}
 
-	CResult FindRecommendedPlacementInBin(CSpacePlanningDynamicSP& alg, int32_t i32BinIndex, SpacePlanning::SPlacementInfo& placement)
+	CResult FindRecommendedPlacementInBin(CSpacePlanningDynamicSP& spacePlanningDynamicSP, int32_t i32BinIndex, SpacePlanning::SPlacementInfo& placement)
 	{
 		CResult res = EResult_UnknownError;
 
@@ -969,7 +969,7 @@ namespace
 		{
 			const int32_t i32CandidateCount = 256;
 			SpacePlanning::CFLPlacementInfoArray flpaCandidates;
-			if((res = alg.GetRecommendedNextPlacements(i32CandidateCount, flpaCandidates)).IsFail())
+			if((res = spacePlanningDynamicSP.GetRecommendedNextPlacements(i32CandidateCount, flpaCandidates)).IsFail())
 				break;
 
 			for(int64_t i = 0; i < flpaCandidates.GetCount(); ++i)
@@ -988,7 +988,7 @@ namespace
 		return res;
 	}
 
-	CResult TryPlaceSourceInBuffer(CSpacePlanningDynamicSP& alg, const CSpacePlanningCoordinateConverterSP& converter, std::array<SBinState, i32BinCount>& arrBins, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const SpacePlanning::SBinSpec<float>& binSpecBuffer, SSourceSlot& sourceSlot, bool& bPlaced, const std::function<void()>& fnOnStep, const FnAnimateMove& fnAnimateMove)
+	CResult TryPlaceSourceInBuffer(CSpacePlanningDynamicSP& spacePlanningDynamicSP, const CSpacePlanningCoordinateConverterSP& converter, std::array<SBinState, i32BinCount>& arrBins, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const SpacePlanning::SBinSpec<float>& binSpecBuffer, SSourceSlot& sourceSlot, bool& bPlaced, const std::function<void()>& fnOnStep, const FnAnimateMove& fnAnimateMove)
 	{
 		CResult res = EResult_UnknownError;
 		bPlaced = false;
@@ -997,14 +997,14 @@ namespace
 
 		do
 		{
-			if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+			if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 				break;
 
-			if((res = alg.PushItem(i32SourceItemType)).IsFail())
+			if((res = spacePlanningDynamicSP.PushItem(i32SourceItemType)).IsFail())
 				break;
 
 			SpacePlanning::SPlacementInfo placement;
-			res = FindRecommendedPlacementInBin(alg, i32BinBuffer, placement);
+			res = FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinBuffer, placement);
 			if(res.IsFail())
 			{
 				if(res == EResult_DoesNotExist || res == EResult_FullOfCapacity)
@@ -1036,7 +1036,7 @@ namespace
 					break;
 			}
 
-			if((res = alg.AddPlacement(placement)).IsFail())
+			if((res = spacePlanningDynamicSP.AddPlacement(placement)).IsFail())
 				break;
 
 			sourceSlot.eState = ESourceState_NeedNewSource;
@@ -1062,7 +1062,7 @@ namespace
 		return res;
 	}
 
-	CResult MoveOnePendingItemToDestination(CSpacePlanningDynamicSP& alg, const CSpacePlanningCoordinateConverterSP& converter, std::array<SBinState, i32BinCount>& arrBins, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const SpacePlanning::SBinSpec<float>& binSpecBuffer, SSourceSlot& sourceSlot, const std::function<void()>& fnOnStep, const FnAnimateMove& fnAnimateMove)
+	CResult MoveOnePendingItemToDestination(CSpacePlanningDynamicSP& spacePlanningDynamicSP, const CSpacePlanningCoordinateConverterSP& converter, std::array<SBinState, i32BinCount>& arrBins, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const SpacePlanning::SBinSpec<float>& binSpecBuffer, SSourceSlot& sourceSlot, const std::function<void()>& fnOnStep, const FnAnimateMove& fnAnimateMove)
 	{
 		CResult res = EResult_UnknownError;
 		const int32_t i32SourceItemType = sourceSlot.i32ItemType;
@@ -1070,7 +1070,7 @@ namespace
 
 		do
 		{
-			if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+			if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 				break;
 
 			bool bFailed = false;
@@ -1079,7 +1079,7 @@ namespace
 				if(arrBins[i32BinBuffer].vctCountAbove[i] != 0)
 					continue;
 
-				if((res = alg.PushItem(arrBins[i32BinBuffer].vctItems[i].i32ItemSpecIndex)).IsFail())
+				if((res = spacePlanningDynamicSP.PushItem(arrBins[i32BinBuffer].vctItems[i].i32ItemSpecIndex)).IsFail())
 				{
 					bFailed = true;
 					break;
@@ -1089,11 +1089,11 @@ namespace
 			if(bFailed)
 				break;
 
-			if((res = alg.PushItem(i32SourceItemType)).IsFail())
+			if((res = spacePlanningDynamicSP.PushItem(i32SourceItemType)).IsFail())
 				break;
 
 			SpacePlanning::SPlacementInfo placement;
-			res = FindRecommendedPlacementInBin(alg, i32BinDestination, placement);
+			res = FindRecommendedPlacementInBin(spacePlanningDynamicSP, i32BinDestination, placement);
 			if(res.IsFail())
 			{
 				if(res == EResult_DoesNotExist || res == EResult_FullOfCapacity)
@@ -1130,7 +1130,7 @@ namespace
 					break;
 			}
 
-			if((res = alg.AddPlacement(placement)).IsFail())
+			if((res = spacePlanningDynamicSP.AddPlacement(placement)).IsFail())
 				break;
 
 			if(bUseBufferedItem)
@@ -1148,7 +1148,7 @@ namespace
 
 			arrBins[i32BinDestination].AddInstance(MakeItemInstance(vctItemSpecs, placement));
 
-			if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+			if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 				break;
 
 			wprintf(L"[destination] arrival %2d: %s item type %d rotation %d -> Destination [%.1f, %.1f, %.1f]  (Destination:%d, Buffer:%d)\n",
@@ -1168,7 +1168,7 @@ namespace
 		return res;
 	}
 
-	CResult ProcessSourceArrival(CSpacePlanningDynamicSP& alg, const CSpacePlanningCoordinateConverterSP& converter, std::array<SBinState, i32BinCount>& arrBins, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const SpacePlanning::SBinSpec<float>& binSpecBuffer, SSourceSlot& sourceSlot, const std::function<void()>& fnOnStep, const FnAnimateMove& fnAnimateMove)
+	CResult ProcessSourceArrival(CSpacePlanningDynamicSP& spacePlanningDynamicSP, const CSpacePlanningCoordinateConverterSP& converter, std::array<SBinState, i32BinCount>& arrBins, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const SpacePlanning::SBinSpec<float>& binSpecBuffer, SSourceSlot& sourceSlot, const std::function<void()>& fnOnStep, const FnAnimateMove& fnAnimateMove)
 	{
 		CResult res = EResult_UnknownError;
 
@@ -1176,13 +1176,13 @@ namespace
 		for(int32_t i32Attempt = 0; i32Attempt < i32MaxAttemptCount; ++i32Attempt)
 		{
 			bool bPlacedInBuffer = false;
-			if((res = TryPlaceSourceInBuffer(alg, converter, arrBins, vctItemSpecs, binSpecBuffer, sourceSlot, bPlacedInBuffer, fnOnStep, fnAnimateMove)).IsFail())
+			if((res = TryPlaceSourceInBuffer(spacePlanningDynamicSP, converter, arrBins, vctItemSpecs, binSpecBuffer, sourceSlot, bPlacedInBuffer, fnOnStep, fnAnimateMove)).IsFail())
 				return res;
 
 			if(bPlacedInBuffer)
 				return EResult_OK;
 
-			if((res = MoveOnePendingItemToDestination(alg, converter, arrBins, vctItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)).IsFail())
+			if((res = MoveOnePendingItemToDestination(spacePlanningDynamicSP, converter, arrBins, vctItemSpecs, binSpecBuffer, sourceSlot, fnOnStep, fnAnimateMove)).IsFail())
 				return res;
 
 			if(sourceSlot.eState == ESourceState_NeedNewSource)
@@ -1233,34 +1233,34 @@ int main()
 
 	do
 	{
-		CSpacePlanningDynamicSP alg;
+		CSpacePlanningDynamicSP spacePlanningDynamicSP;
 
 		const CFLString<wchar_t> flsSource = GetExecutablePath();
 		CFLString<wchar_t> flsCache;
-		flsCache.Format(L"SpacePlanningDynamicIntermediateBuffer.%s", alg.GetFileExtension());
+		flsCache.Format(L"SpacePlanningDynamicIntermediateBuffer.%s", spacePlanningDynamicSP.GetFileExtension());
 
 		CFLArray<float> itemChances;
-		if((res = LearnOrLoadDefaultModel(alg, itemChances, flsCache, flsSource)).IsFail())
+		if((res = LearnOrLoadDefaultModel(spacePlanningDynamicSP, itemChances, flsCache, flsSource)).IsFail())
 		{
 			ErrorPrint(res, "Failed to prepare the default model.\n");
 			break;
 		}
 
 		SRuntimeModelSpecs modelSpecs;
-		if((res = LoadRuntimeSpecsFromModel(alg, modelSpecs)).IsFail())
+		if((res = LoadRuntimeSpecsFromModel(spacePlanningDynamicSP, modelSpecs)).IsFail())
 		{
 			ErrorPrint(res, "Failed to load runtime specs from the model.\n");
 			break;
 		}
 
-		if((res = ValidateSameItemSpecs(alg, modelSpecs.vctItemSpecs)).IsFail())
+		if((res = ValidateSameItemSpecs(spacePlanningDynamicSP, modelSpecs.vctItemSpecs)).IsFail())
 		{
 			ErrorPrint(res, "Loaded item specs do not match the runtime specs.\n");
 			break;
 		}
 
 		CSpacePlanningCoordinateConverterSP converter;
-		if((res = InitializeCoordinateConverter(alg, converter)).IsFail())
+		if((res = InitializeCoordinateConverter(spacePlanningDynamicSP, converter)).IsFail())
 		{
 			ErrorPrint(res, "Failed to initialize the coordinate converter.\n");
 			break;
@@ -1309,8 +1309,8 @@ int main()
 
 			float f32TotalDestination = 0.f, f32UsedDestination = 0.f;
 			float f32TotalBuffer = 0.f, f32UsedBuffer = 0.f;
-			alg.GetCurrentVolumeUsage(i32BinDestination, f32TotalDestination, f32UsedDestination);
-			alg.GetCurrentVolumeUsage(i32BinBuffer, f32TotalBuffer, f32UsedBuffer);
+			spacePlanningDynamicSP.GetCurrentVolumeUsage(i32BinDestination, f32TotalDestination, f32UsedDestination);
+			spacePlanningDynamicSP.GetCurrentVolumeUsage(i32BinBuffer, f32TotalBuffer, f32UsedBuffer);
 
 			CFLString<wchar_t> flsStatus;
 			
@@ -1389,7 +1389,7 @@ int main()
 			}
 		};
 
-		if((res = RebuildInteractiveState(alg, arrBins, -1, -1)).IsFail())
+		if((res = RebuildInteractiveState(spacePlanningDynamicSP, arrBins, -1, -1)).IsFail())
 		{
 			ErrorPrint(res, "Failed to initialize the interactive state.\n");
 			break;
@@ -1418,7 +1418,7 @@ int main()
 				wprintf(L"[source] arrival %2d: item type %d\n", sourceSlot.i32ArrivalIndex, sourceSlot.i32ItemType);
 			}
 
-			if((res = ProcessSourceArrival(alg, converter, arrBins, modelSpecs.vctItemSpecs, modelSpecs.arrBinSpecs[i32BinBuffer], sourceSlot, fnRender, fnAnimateMove)).IsFail())
+			if((res = ProcessSourceArrival(spacePlanningDynamicSP, converter, arrBins, modelSpecs.vctItemSpecs, modelSpecs.arrBinSpecs[i32BinBuffer], sourceSlot, fnRender, fnAnimateMove)).IsFail())
 			{
 				if(res == EResult_FullOfCapacity)
 					wprintf(L"Arrival %d: Destination and Buffer cannot accept the source item. Stopping.\n", sourceSlot.i32ArrivalIndex);

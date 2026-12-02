@@ -6,16 +6,16 @@ namespace SpacePlanning = FLImaging::ThreeDim::SpacePlanning;
 
 namespace
 {
-	CResult InitializeCoordinateConverter(const CSpacePlanningBaseSP& alg, CSpacePlanningCoordinateConverterSP& converter)
+	CResult InitializeCoordinateConverter(const CSpacePlanningBaseSP& spacePlanningBaseSP, CSpacePlanningCoordinateConverterSP& converter)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if((res = alg.GetCoordinateConverter(converter)).IsFail())
+			if((res = spacePlanningBaseSP.GetCoordinateConverter(converter)).IsFail())
 				break;
 
-			const int32_t i32BinCount = alg.GetBinSpecCount();
+			const int32_t i32BinCount = spacePlanningBaseSP.GetBinSpecCount();
 			for(int32_t i = 0; i < i32BinCount; ++i)
 			{
 				const Base::TPoint3<float> tpWorldPivot(16.f * i, 0.f, 0.f);
@@ -30,7 +30,7 @@ namespace
 			if(res.IsFail())
 				break;
 
-			const int32_t i32ItemCount = alg.GetItemSpecCount();
+			const int32_t i32ItemCount = spacePlanningBaseSP.GetItemSpecCount();
 			for(int32_t i = 0; i < i32ItemCount; ++i)
 			{
 				if((res = converter.SetItemPivotNormalized(i, Base::TPoint3<float>(0.5f, 0.5f, 0.5f))).IsFail())
@@ -62,12 +62,12 @@ int main()
 	do
 	{
 		// 알고리즘 객체 선언 // Declare algorithm object
-		CSpacePlanningDynamicSP alg;
+		CSpacePlanningDynamicSP spacePlanningDynamicSP;
 
 		// Bin spec 설정 // Set the bin spec
 		SpacePlanning::SBinSpec<float> binSpec = { 12, 9, 10 };
 
-		if((res = alg.AddBinSpec(binSpec)).IsFail())
+		if((res = spacePlanningDynamicSP.AddBinSpec(binSpec)).IsFail())
 		{
 			ErrorPrint(res, "Failed to add bin spec.\n");
 			break;
@@ -78,9 +78,9 @@ int main()
 		SpacePlanning::SItemSpec<float> itemSpec2 = { 4, 3, 3, 1, SpacePlanning::ERotationAllowance_NoRotation };
 		SpacePlanning::SItemSpec<float> itemSpec3 = { 5, 3, 2, 1, SpacePlanning::ERotationAllowance_NoRotation };
 
-		if((res = alg.AddItemSpec(itemSpec1)).IsFail() ||
-		   (res = alg.AddItemSpec(itemSpec2)).IsFail() ||
-		   (res = alg.AddItemSpec(itemSpec3)).IsFail())
+		if((res = spacePlanningDynamicSP.AddItemSpec(itemSpec1)).IsFail() ||
+		   (res = spacePlanningDynamicSP.AddItemSpec(itemSpec2)).IsFail() ||
+		   (res = spacePlanningDynamicSP.AddItemSpec(itemSpec3)).IsFail())
 		{
 			ErrorPrint(res, "Failed to add item spec.\n");
 			break;
@@ -97,44 +97,44 @@ int main()
 		// Lookahead: 다음 배치 결정 시 고려할 선택지 수 // Number of candidates to consider for next placement
 		SpacePlanning::SRandomSequenceParameters params(itemChances, 1);
 
-		if((res = alg.SetRandomSequenceParameters(params)).IsFail())
+		if((res = spacePlanningDynamicSP.SetRandomSequenceParameters(params)).IsFail())
 		{
 			ErrorPrint(res, "Failed to set random sequence parameters.\n");
 			break;
 		}
 
 		// 전략 준비와 score evaluation을 분리 // Separate strategy preparation from score evaluation
-		if((res = alg.EnableImmediateScoreEvaluation(false)).IsFail() ||
-		   (res = alg.Learn()).IsFail())
+		if((res = spacePlanningDynamicSP.EnableImmediateScoreEvaluation(false)).IsFail() ||
+		   (res = spacePlanningDynamicSP.Learn()).IsFail())
 		{
 			ErrorPrint(res, "Failed to learn.\n");
 			break;
 		}
 
-		if((res = alg.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
-		   (res = alg.Execute()).IsFail())
+		if((res = spacePlanningDynamicSP.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
+		   (res = spacePlanningDynamicSP.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to evaluate scores.\n");
 			break;
 		}
 
-		if(!alg.HasValidOptimalStrategy())
+		if(!spacePlanningDynamicSP.HasValidOptimalStrategy())
 		{
 			ErrorPrint(EResult_NoResult, "Score evaluation did not produce an optimal strategy.\n");
 			break;
 		}
 
 		// 학습된 전략 중 최적 전략 선택 // Select the optimal strategy among learned strategies
-		const SpacePlanning::SSpacePlanningStrategyId optimalStrategyId = alg.GetOptimalStrategyId();
+		const SpacePlanning::SSpacePlanningStrategyId optimalStrategyId = spacePlanningDynamicSP.GetOptimalStrategyId();
 
-		if((res = alg.SelectStrategy(optimalStrategyId)).IsFail())
+		if((res = spacePlanningDynamicSP.SelectStrategy(optimalStrategyId)).IsFail())
 		{
 			ErrorPrint(res, "Failed to select strategy.\n");
 			break;
 		}
 
 		CSpacePlanningCoordinateConverterSP converter;
-		if((res = InitializeCoordinateConverter(alg, converter)).IsFail())
+		if((res = InitializeCoordinateConverter(spacePlanningDynamicSP, converter)).IsFail())
 		{
 			ErrorPrint(res, "Failed to initialize the coordinate converter.\n");
 			break;
@@ -159,16 +159,16 @@ int main()
 		view3DResult.SetRenderingTransparencyMode(ERenderingTransparencyMode_DepthPeelingOIT);
 		view3DResult.SetRenderingResolutionScale(2);
 
-		const int32_t i32BinCount = alg.GetBinSpecCount();
-		const int32_t i32ItemCount = alg.GetItemSpecCount();
+		const int32_t i32BinCount = spacePlanningDynamicSP.GetBinSpecCount();
+		const int32_t i32ItemCount = spacePlanningDynamicSP.GetItemSpecCount();
 
 		// 타이틀은 layer 0에 한 번만 그림 // Draw title once on layer 0
 		// 매 스텝마다 갱신되는 상태 텍스트는 layer 1을 Clear 후 재작성 // Per-step status goes on layer 1, cleared each step
 		view3DResult.GetLayer(0).DrawTextCanvas(CFLPoint<double>(0, 0), L"Dynamic SP - Interactive Placement", YELLOW, BLACK, 20);
 
 		// 인터랙티브 모드 실행 // Run in interactive mode
-		if((res = alg.SetExecutionMode(SpacePlanning::EExecutionMode_Interactive)).IsFail() ||
-		   (res = alg.Execute()).IsFail())
+		if((res = spacePlanningDynamicSP.SetExecutionMode(SpacePlanning::EExecutionMode_Interactive)).IsFail() ||
+		   (res = spacePlanningDynamicSP.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute the algorithm.\n");
 			break;
@@ -196,7 +196,7 @@ int main()
 			// Push item to queue and automatically place it at the recommended position
 			SpacePlanning::SPlacementInfo placement;
 
-			res = alg.PushAndPlace(i32ItemType, true, placement);
+			res = spacePlanningDynamicSP.PushAndPlace(i32ItemType, true, placement);
 
 			++i32ArrivalIdx;
 
@@ -261,7 +261,7 @@ int main()
 			layer3DStatus.Clear();
 
 			float f32TotalVolume = 0.f, f32UsedVolume = 0.f;
-			alg.GetCurrentVolumeUsage(0, f32TotalVolume, f32UsedVolume);
+			spacePlanningDynamicSP.GetCurrentVolumeUsage(0, f32TotalVolume, f32UsedVolume);
 			const float f32VolumeUsage = f32TotalVolume > 0.f ? 100.f * f32UsedVolume / f32TotalVolume : 0.f;
 
 			CFLString<wchar_t> flsStatus;
@@ -287,7 +287,7 @@ int main()
 		// 최종 결과 요약 출력 // Print final result summary
 		{
 			float f32TotalVolume = 0.f, f32UsedVolume = 0.f;
-			alg.GetCurrentVolumeUsage(0, f32TotalVolume, f32UsedVolume);
+			spacePlanningDynamicSP.GetCurrentVolumeUsage(0, f32TotalVolume, f32UsedVolume);
 			const float f32VolumeUsage = f32TotalVolume > 0.f ? 100.f * f32UsedVolume / f32TotalVolume : 0.f;
 
 			CGUIView3DLayerWrap layer3DStatus = view3DResult.GetLayer(1);

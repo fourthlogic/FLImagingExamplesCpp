@@ -7,16 +7,16 @@ namespace SpacePlanning = FLImaging::ThreeDim::SpacePlanning;
 
 namespace
 {
-	CResult InitializeCoordinateConverter(const CSpacePlanningBaseSP& alg, CSpacePlanningCoordinateConverterSP& converter)
+	CResult InitializeCoordinateConverter(const CSpacePlanningBaseSP& spacePlanningBaseSP, CSpacePlanningCoordinateConverterSP& converter)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if((res = alg.GetCoordinateConverter(converter)).IsFail())
+			if((res = spacePlanningBaseSP.GetCoordinateConverter(converter)).IsFail())
 				break;
 
-			const int32_t i32BinCount = alg.GetBinSpecCount();
+			const int32_t i32BinCount = spacePlanningBaseSP.GetBinSpecCount();
 			for(int32_t i = 0; i < i32BinCount; ++i)
 			{
 				const Base::TPoint3<float> tpWorldPivot(16.f * i, 0.f, 0.f);
@@ -31,7 +31,7 @@ namespace
 			if(res.IsFail())
 				break;
 
-			const int32_t i32ItemCount = alg.GetItemSpecCount();
+			const int32_t i32ItemCount = spacePlanningBaseSP.GetItemSpecCount();
 			for(int32_t i = 0; i < i32ItemCount; ++i)
 			{
 				if((res = converter.SetItemPivotNormalized(i, Base::TPoint3<float>(0.5f, 0.5f, 0.5f))).IsFail())
@@ -64,12 +64,12 @@ int main()
 	do
 	{
 		// 알고리즘 객체 선언 // Declare algorithm object
-		CSpacePlanningStaticSP alg;
+		CSpacePlanningStaticSP spacePlanningStaticSP;
 
 		// Bin spec 설정 // Set the bin spec
 		SpacePlanning::SBinSpec<float> binSpec = { 8, 6, 8 };
 
-		if((res = alg.AddBinSpec(binSpec)).IsFail())
+		if((res = spacePlanningStaticSP.AddBinSpec(binSpec)).IsFail())
 		{
 			ErrorPrint(res, "Failed to add bin spec.\n");
 			break;
@@ -80,9 +80,9 @@ int main()
 		SpacePlanning::SItemSpec<float> itemSpec2 = { 4, 3, 3, 1, SpacePlanning::ERotationAllowance_NoRotation };
 		SpacePlanning::SItemSpec<float> itemSpec3 = { 5, 3, 2, 1, SpacePlanning::ERotationAllowance_NoRotation };
 
-		if((res = alg.AddItemSpec(itemSpec1)).IsFail() ||
-		   (res = alg.AddItemSpec(itemSpec2)).IsFail() ||
-		   (res = alg.AddItemSpec(itemSpec3)).IsFail())
+		if((res = spacePlanningStaticSP.AddItemSpec(itemSpec1)).IsFail() ||
+		   (res = spacePlanningStaticSP.AddItemSpec(itemSpec2)).IsFail() ||
+		   (res = spacePlanningStaticSP.AddItemSpec(itemSpec3)).IsFail())
 		{
 			ErrorPrint(res, "Failed to add item spec.\n");
 			break;
@@ -95,7 +95,7 @@ int main()
 		params.itemCounts[1] = 3;
 		params.itemCounts[2] = 2;
 
-		if((res = alg.SetStaticListParameters(params)).IsFail())
+		if((res = spacePlanningStaticSP.SetStaticListParameters(params)).IsFail())
 		{
 			ErrorPrint(res, "Failed to set static list parameters.\n");
 			break;
@@ -113,10 +113,10 @@ int main()
 		SpacePlanning::CScoreEvaluationCaseOrderFreeSP evaluationCaseB(params.itemCounts);
 		SpacePlanning::CScoreEvaluationCaseShuffledSP evaluationCaseC(params.itemCounts, 2, 20260729ULL);
 
-		if((res = alg.AddScoreEvaluationCase(evaluationCaseA, CFLString<wchar_t>(L"Alternating sequence"))).IsFail() ||
-		   (res = alg.AddScoreEvaluationCase(evaluationCaseB, CFLString<wchar_t>(L"Order-free counts"))).IsFail() ||
-		   (res = alg.AddScoreEvaluationCase(evaluationCaseC, CFLString<wchar_t>(L"Seeded shuffle"))).IsFail() ||
-		   (res = alg.EnableImmediateScoreEvaluation(false)).IsFail())
+		if((res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseA, CFLString<wchar_t>(L"Alternating sequence"))).IsFail() ||
+		   (res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseB, CFLString<wchar_t>(L"Order-free counts"))).IsFail() ||
+		   (res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseC, CFLString<wchar_t>(L"Seeded shuffle"))).IsFail() ||
+		   (res = spacePlanningStaticSP.EnableImmediateScoreEvaluation(false)).IsFail())
 		{
 			ErrorPrint(res, "Failed to configure score-evaluation cases.\n");
 			break;
@@ -124,20 +124,20 @@ int main()
 
 		// Learn은 전략을 준비하고, EvaluateScore mode의 Execute가 같은 case들을 평가
 		// Learn prepares strategies; Execute in EvaluateScore mode evaluates the same cases
-		if((res = alg.Learn()).IsFail())
+		if((res = spacePlanningStaticSP.Learn()).IsFail())
 		{
 			ErrorPrint(res, "Failed to learn.\n");
 			break;
 		}
 
-		if((res = alg.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
-		   (res = alg.Execute()).IsFail())
+		if((res = spacePlanningStaticSP.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
+		   (res = spacePlanningStaticSP.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to evaluate scores.\n");
 			break;
 		}
 
-		if(!alg.HasValidScoreEvaluation())
+		if(!spacePlanningStaticSP.HasValidScoreEvaluation())
 		{
 			ErrorPrint(EResult_NoResult, "Score evaluation did not commit results.\n");
 			break;
@@ -146,7 +146,7 @@ int main()
 		// 한 고정 strategy에 대해 case별 요약과 실제 배치 순서를 보관
 		// Keep each case summary and actual placement order for one fixed strategy
 		const SpacePlanning::SSpacePlanningStrategyId sEvaluationStrategyId(SpacePlanning::EStrategyGroup_Search, 0);
-		const int32_t i32EvaluationCaseCount = alg.GetScoreEvaluationCaseCount();
+		const int32_t i32EvaluationCaseCount = spacePlanningStaticSP.GetScoreEvaluationCaseCount();
 
 		if(i32EvaluationCaseCount != 3)
 		{
@@ -162,8 +162,8 @@ int main()
 			SpacePlanning::SScoreEvaluationCaseInfo& info = arrCaseInfos[i];
 			SpacePlanning::SScoreEvaluationResult& evaluationResult = arrEvaluationResults[i];
 
-			if((res = alg.GetScoreEvaluationCaseInfo(i, info)).IsFail() ||
-			   (res = alg.GetScoreEvaluationResult(
+			if((res = spacePlanningStaticSP.GetScoreEvaluationCaseInfo(i, info)).IsFail() ||
+			   (res = spacePlanningStaticSP.GetScoreEvaluationResult(
 				   sEvaluationStrategyId,
 				   info.u64CaseId,
 				   evaluationResult)).IsFail())
@@ -185,7 +185,7 @@ int main()
 			break;
 
 		CSpacePlanningCoordinateConverterSP converter;
-		if((res = InitializeCoordinateConverter(alg, converter)).IsFail())
+		if((res = InitializeCoordinateConverter(spacePlanningStaticSP, converter)).IsFail())
 		{
 			ErrorPrint(res, "Failed to initialize the coordinate converter.\n");
 			break;
@@ -232,7 +232,7 @@ int main()
 		if(res.IsFail())
 			break;
 
-		const int32_t i32BinCount = alg.GetBinSpecCount();
+		const int32_t i32BinCount = spacePlanningStaticSP.GetBinSpecCount();
 		const int32_t i32ViewWidth = 600;
 		const int32_t i32ViewHeight = 500;
 
