@@ -82,7 +82,7 @@ int main()
 		colorFilterArrayConverter.SetBayerPattern(CColorFilterArrayConverter::EBayerPattern_RGGB);
 
 		// Bayer Interpolation 설정 // Set Bayer Interpolation
-		colorFilterArrayConverter.SetBayerInterpolation(CColorFilterArrayConverter::EBayerInterpolation_Adaptive2);
+		colorFilterArrayConverter.SetBayerInterpolation(CColorFilterArrayConverter::EBayerInterpolation_FLDemosaicMethod));
 
 		// 채널 타입 설정 // Set Channel Type
 		colorFilterArrayConverter.SetChannelType(CColorFilterArrayConverter::EChannelType_Separation);
