@@ -1456,6 +1456,9 @@
         - 블러가 적용된 이미지를 복원하는 알고리즘 예제
 
     - [Denoising]
+      - AdaptiveWienerFilter
+        - An example of reducing image noise using an adaptive filter based on the kernel's mean and variance.
+        - 커널 내 평균과 분산을 사용한 적응형 필터로 이미지의 노이즈를 줄이는 알고리즘 예제.
       - AnisotropicDiffusion
         - The example of an algorithm that diffuse the pixel value nonlinearly along the boundary of an image.
         - 이미지의 경계를 따라 비선형적으로 값을 확산시키는 알고리즘 예제
