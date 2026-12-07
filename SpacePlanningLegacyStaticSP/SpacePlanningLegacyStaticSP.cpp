@@ -3,20 +3,20 @@
 #include "../CommonHeader/ErrorPrint.h"
 #include <initializer_list>
 
-namespace SpacePlanning = FLImaging::ThreeDim::SpacePlanning;
+namespace SpacePlanningLegacy = FLImaging::ThreeDim::SpacePlanningLegacy;
 
 namespace
 {
-	CResult InitializeCoordinateConverter(const CSpacePlanningBaseSP& spacePlanningBaseSP, CSpacePlanningCoordinateConverterSP& converter)
+	CResult InitializeCoordinateConverter(const CSpacePlanningLegacyBaseSP& spacePlanningLegacyBaseSP, CSpacePlanningLegacyCoordinateConverterSP& converter)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if((res = spacePlanningBaseSP.GetCoordinateConverter(converter)).IsFail())
+			if((res = spacePlanningLegacyBaseSP.GetCoordinateConverter(converter)).IsFail())
 				break;
 
-			const int32_t i32BinCount = spacePlanningBaseSP.GetBinSpecCount();
+			const int32_t i32BinCount = spacePlanningLegacyBaseSP.GetBinSpecCount();
 			for(int32_t i = 0; i < i32BinCount; ++i)
 			{
 				const Base::TPoint3<float> tpWorldPivot(16.f * i, 0.f, 0.f);
@@ -31,7 +31,7 @@ namespace
 			if(res.IsFail())
 				break;
 
-			const int32_t i32ItemCount = spacePlanningBaseSP.GetItemSpecCount();
+			const int32_t i32ItemCount = spacePlanningLegacyBaseSP.GetItemSpecCount();
 			for(int32_t i = 0; i < i32ItemCount; ++i)
 			{
 				if((res = converter.SetItemPivotNormalized(i, Base::TPoint3<float>(0.5f, 0.5f, 0.5f))).IsFail())
@@ -64,38 +64,38 @@ int main()
 	do
 	{
 		// 알고리즘 객체 선언 // Declare algorithm object
-		CSpacePlanningStaticSP spacePlanningStaticSP;
+		CSpacePlanningLegacyStaticSP spacePlanningLegacyStaticSP;
 
 		// Bin spec 설정 // Set the bin spec
-		SpacePlanning::SBinSpec<float> binSpec = { 8, 6, 8 };
+		SpacePlanningLegacy::SBinSpec<float> binSpec = { 8, 6, 8 };
 
-		if((res = spacePlanningStaticSP.AddBinSpec(binSpec)).IsFail())
+		if((res = spacePlanningLegacyStaticSP.AddBinSpec(binSpec)).IsFail())
 		{
 			ErrorPrint(res, "Failed to add bin spec.\n");
 			break;
 		}
 
 		// Item spec 설정 (회전 없음) // Set the item specs (no rotation)
-		SpacePlanning::SItemSpec<float> itemSpec1 = { 3, 3, 4, 1, SpacePlanning::ERotationAllowance_NoRotation };
-		SpacePlanning::SItemSpec<float> itemSpec2 = { 4, 3, 3, 1, SpacePlanning::ERotationAllowance_NoRotation };
-		SpacePlanning::SItemSpec<float> itemSpec3 = { 5, 3, 2, 1, SpacePlanning::ERotationAllowance_NoRotation };
+		SpacePlanningLegacy::SItemSpec<float> itemSpec1 = { 3, 3, 4, 1, SpacePlanningLegacy::ERotationAllowance_NoRotation };
+		SpacePlanningLegacy::SItemSpec<float> itemSpec2 = { 4, 3, 3, 1, SpacePlanningLegacy::ERotationAllowance_NoRotation };
+		SpacePlanningLegacy::SItemSpec<float> itemSpec3 = { 5, 3, 2, 1, SpacePlanningLegacy::ERotationAllowance_NoRotation };
 
-		if((res = spacePlanningStaticSP.AddItemSpec(itemSpec1)).IsFail() ||
-		   (res = spacePlanningStaticSP.AddItemSpec(itemSpec2)).IsFail() ||
-		   (res = spacePlanningStaticSP.AddItemSpec(itemSpec3)).IsFail())
+		if((res = spacePlanningLegacyStaticSP.AddItemSpec(itemSpec1)).IsFail() ||
+		   (res = spacePlanningLegacyStaticSP.AddItemSpec(itemSpec2)).IsFail() ||
+		   (res = spacePlanningLegacyStaticSP.AddItemSpec(itemSpec3)).IsFail())
 		{
 			ErrorPrint(res, "Failed to add item spec.\n");
 			break;
 		}
 
 		// Static list 파라미터 설정 // Set the static list parameters
-		SpacePlanning::SStaticListParameters params;
+		SpacePlanningLegacy::SStaticListParameters params;
 		params.itemCounts.Resize(3);
 		params.itemCounts[0] = 4;
 		params.itemCounts[1] = 3;
 		params.itemCounts[2] = 2;
 
-		if((res = spacePlanningStaticSP.SetStaticListParameters(params)).IsFail())
+		if((res = spacePlanningLegacyStaticSP.SetStaticListParameters(params)).IsFail())
 		{
 			ErrorPrint(res, "Failed to set static list parameters.\n");
 			break;
@@ -109,14 +109,14 @@ int main()
 		for(int32_t i = 0; i < 9; ++i)
 			flaSequenceA.Append(arrSequenceA[i]);
 
-		SpacePlanning::CScoreEvaluationCaseSequenceSP evaluationCaseA(flaSequenceA, 1);
-		SpacePlanning::CScoreEvaluationCaseOrderFreeSP evaluationCaseB(params.itemCounts);
-		SpacePlanning::CScoreEvaluationCaseShuffledSP evaluationCaseC(params.itemCounts, 2, 20260729ULL);
+		SpacePlanningLegacy::CScoreEvaluationCaseSequenceSP evaluationCaseA(flaSequenceA, 1);
+		SpacePlanningLegacy::CScoreEvaluationCaseOrderFreeSP evaluationCaseB(params.itemCounts);
+		SpacePlanningLegacy::CScoreEvaluationCaseShuffledSP evaluationCaseC(params.itemCounts, 2, 20260729ULL);
 
-		if((res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseA, CFLString<wchar_t>(L"Alternating sequence"))).IsFail() ||
-		   (res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseB, CFLString<wchar_t>(L"Order-free counts"))).IsFail() ||
-		   (res = spacePlanningStaticSP.AddScoreEvaluationCase(evaluationCaseC, CFLString<wchar_t>(L"Seeded shuffle"))).IsFail() ||
-		   (res = spacePlanningStaticSP.EnableImmediateScoreEvaluation(false)).IsFail())
+		if((res = spacePlanningLegacyStaticSP.AddScoreEvaluationCase(evaluationCaseA, CFLString<wchar_t>(L"Alternating sequence"))).IsFail() ||
+		   (res = spacePlanningLegacyStaticSP.AddScoreEvaluationCase(evaluationCaseB, CFLString<wchar_t>(L"Order-free counts"))).IsFail() ||
+		   (res = spacePlanningLegacyStaticSP.AddScoreEvaluationCase(evaluationCaseC, CFLString<wchar_t>(L"Seeded shuffle"))).IsFail() ||
+		   (res = spacePlanningLegacyStaticSP.EnableImmediateScoreEvaluation(false)).IsFail())
 		{
 			ErrorPrint(res, "Failed to configure score-evaluation cases.\n");
 			break;
@@ -124,20 +124,20 @@ int main()
 
 		// Learn은 전략을 준비하고, EvaluateScore mode의 Execute가 같은 case들을 평가
 		// Learn prepares strategies; Execute in EvaluateScore mode evaluates the same cases
-		if((res = spacePlanningStaticSP.Learn()).IsFail())
+		if((res = spacePlanningLegacyStaticSP.Learn()).IsFail())
 		{
 			ErrorPrint(res, "Failed to learn.\n");
 			break;
 		}
 
-		if((res = spacePlanningStaticSP.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
-		   (res = spacePlanningStaticSP.Execute()).IsFail())
+		if((res = spacePlanningLegacyStaticSP.SetExecutionMode(SpacePlanningLegacy::EExecutionMode_EvaluateScore)).IsFail() ||
+		   (res = spacePlanningLegacyStaticSP.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to evaluate scores.\n");
 			break;
 		}
 
-		if(!spacePlanningStaticSP.HasValidScoreEvaluation())
+		if(!spacePlanningLegacyStaticSP.HasValidScoreEvaluation())
 		{
 			ErrorPrint(EResult_NoResult, "Score evaluation did not commit results.\n");
 			break;
@@ -145,8 +145,8 @@ int main()
 
 		// 한 고정 strategy에 대해 case별 요약과 실제 배치 순서를 보관
 		// Keep each case summary and actual placement order for one fixed strategy
-		const SpacePlanning::SSpacePlanningStrategyId sEvaluationStrategyId(SpacePlanning::EStrategyGroup_Search, 0);
-		const int32_t i32EvaluationCaseCount = spacePlanningStaticSP.GetScoreEvaluationCaseCount();
+		const SpacePlanningLegacy::SSpacePlanningLegacyStrategyId sEvaluationStrategyId(SpacePlanningLegacy::EStrategyGroup_Search, 0);
+		const int32_t i32EvaluationCaseCount = spacePlanningLegacyStaticSP.GetScoreEvaluationCaseCount();
 
 		if(i32EvaluationCaseCount != 3)
 		{
@@ -154,16 +154,16 @@ int main()
 			break;
 		}
 
-		SpacePlanning::SScoreEvaluationCaseInfo arrCaseInfos[3];
-		SpacePlanning::SScoreEvaluationResult arrEvaluationResults[3];
+		SpacePlanningLegacy::SScoreEvaluationCaseInfo arrCaseInfos[3];
+		SpacePlanningLegacy::SScoreEvaluationResult arrEvaluationResults[3];
 
 		for(int32_t i = 0; i < i32EvaluationCaseCount; ++i)
 		{
-			SpacePlanning::SScoreEvaluationCaseInfo& info = arrCaseInfos[i];
-			SpacePlanning::SScoreEvaluationResult& evaluationResult = arrEvaluationResults[i];
+			SpacePlanningLegacy::SScoreEvaluationCaseInfo& info = arrCaseInfos[i];
+			SpacePlanningLegacy::SScoreEvaluationResult& evaluationResult = arrEvaluationResults[i];
 
-			if((res = spacePlanningStaticSP.GetScoreEvaluationCaseInfo(i, info)).IsFail() ||
-			   (res = spacePlanningStaticSP.GetScoreEvaluationResult(
+			if((res = spacePlanningLegacyStaticSP.GetScoreEvaluationCaseInfo(i, info)).IsFail() ||
+			   (res = spacePlanningLegacyStaticSP.GetScoreEvaluationResult(
 				   sEvaluationStrategyId,
 				   info.u64CaseId,
 				   evaluationResult)).IsFail())
@@ -184,8 +184,8 @@ int main()
 		if(res.IsFail())
 			break;
 
-		CSpacePlanningCoordinateConverterSP converter;
-		if((res = InitializeCoordinateConverter(spacePlanningStaticSP, converter)).IsFail())
+		CSpacePlanningLegacyCoordinateConverterSP converter;
+		if((res = InitializeCoordinateConverter(spacePlanningLegacyStaticSP, converter)).IsFail())
 		{
 			ErrorPrint(res, "Failed to initialize the coordinate converter.\n");
 			break;
@@ -207,7 +207,7 @@ int main()
 				break;
 			}
 
-			const SpacePlanning::CFLPlacementInfoArray& flpaPlacements = arrEvaluationResults[i].flpaPlacements;
+			const SpacePlanningLegacy::CFLPlacementInfoArray& flpaPlacements = arrEvaluationResults[i].flpaPlacements;
 			wprintf(L"\nCase %c placements:\n", L'A' + i);
 			for(int64_t j = 0; j < flpaPlacements.GetCount(); ++j)
 			{
@@ -232,15 +232,15 @@ int main()
 		if(res.IsFail())
 			break;
 
-		const int32_t i32BinCount = spacePlanningStaticSP.GetBinSpecCount();
+		const int32_t i32BinCount = spacePlanningLegacyStaticSP.GetBinSpecCount();
 		const int32_t i32ViewWidth = 600;
 		const int32_t i32ViewHeight = 500;
 
 		for(int32_t i = 0; i < i32EvaluationCaseCount; ++i)
 		{
 			CGUIView3DWrap& view3DResult = arrView3DResults[i];
-			const SpacePlanning::SScoreEvaluationCaseInfo& info = arrCaseInfos[i];
-			const SpacePlanning::SScoreEvaluationResult& evaluationResult = arrEvaluationResults[i];
+			const SpacePlanningLegacy::SScoreEvaluationCaseInfo& info = arrCaseInfos[i];
+			const SpacePlanningLegacy::SScoreEvaluationResult& evaluationResult = arrEvaluationResults[i];
 			const int32_t i32PlacedCount = static_cast<int32_t>(evaluationResult.flpaPlacements.GetCount());
 
 			if((res = view3DResult.Create(i32ViewWidth * i, 0, i32ViewWidth * (i + 1), i32ViewHeight)).IsFail())

@@ -1906,15 +1906,15 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FlatnessMeasurement3D", "Fl
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CrossSectionMeasurement3D", "CrossSectionMeasurement3D\CrossSectionMeasurement3D.vcxproj", "{A0C3C59A-9242-4F7F-8A3A-9BB2F5F7D165}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SpacePlanning", "SpacePlanning", "{445D704D-AA47-4ED4-823E-0AD11BA171FE}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SpacePlanningLegacy", "SpacePlanningLegacy", "{445D704D-AA47-4ED4-823E-0AD11BA171FE}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningStaticSP", "SpacePlanningStaticSP\SpacePlanningStaticSP.vcxproj", "{B7EE642A-5F16-431A-A371-0F8A42B45900}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningLegacyStaticSP", "SpacePlanningLegacyStaticSP\SpacePlanningLegacyStaticSP.vcxproj", "{B7EE642A-5F16-431A-A371-0F8A42B45900}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningDynamicSP", "SpacePlanningDynamicSP\SpacePlanningDynamicSP.vcxproj", "{CE7B06C6-EE18-4926-BFD9-2A1095325440}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningLegacyDynamicSP", "SpacePlanningLegacyDynamicSP\SpacePlanningLegacyDynamicSP.vcxproj", "{CE7B06C6-EE18-4926-BFD9-2A1095325440}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningDynamicIntermediateBufferSP", "SpacePlanningDynamicIntermediateBufferSP\SpacePlanningDynamicIntermediateBufferSP.vcxproj", "{26A4DA96-8BF5-4939-9EC7-F399830A2723}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningLegacyDynamicIntermediateBufferSP", "SpacePlanningLegacyDynamicIntermediateBufferSP\SpacePlanningLegacyDynamicIntermediateBufferSP.vcxproj", "{26A4DA96-8BF5-4939-9EC7-F399830A2723}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningStaticRoundTripSP", "SpacePlanningStaticRoundTripSP\SpacePlanningStaticRoundTripSP.vcxproj", "{8819856B-E917-4796-9078-B5CB718C2930}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SpacePlanningLegacyStaticRoundTripSP", "SpacePlanningLegacyStaticRoundTripSP\SpacePlanningLegacyStaticRoundTripSP.vcxproj", "{8819856B-E917-4796-9078-B5CB718C2930}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ModelBasedDataMatrixDecoder", "ModelBasedDataMatrixDecoder\ModelBasedDataMatrixDecoder.vcxproj", "{4BFE9D6E-ADC4-42AB-8B5F-2B46244F8D14}"
 EndProject

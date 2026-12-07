@@ -5,10 +5,10 @@
 #include <FLImaging.h>
 #include "../CommonHeader/ErrorPrint.h"
 
-namespace SpacePlanning = FLImaging::ThreeDim::SpacePlanning;
+namespace SpacePlanningLegacy = FLImaging::ThreeDim::SpacePlanningLegacy;
 
-// SpacePlanningStaticSP 고급 예제: top item 만 한 개씩 반대편 상자로 옮긴 뒤 다시 되돌립니다.
-// Advanced SpacePlanningStaticSP example: move only top-pickable items to the other bin and back.
+// SpacePlanningLegacyStaticSP 고급 예제: top item 만 한 개씩 반대편 상자로 옮긴 뒤 다시 되돌립니다.
+// Advanced SpacePlanningLegacyStaticSP example: move only top-pickable items to the other bin and back.
 // 일부 물품은 XZ 평면 회전, 일부 물품은 모든 축 회전을 허용합니다.
 // Some items allow XZ-plane rotation, and one item allows full axis rotation.
 
@@ -18,33 +18,33 @@ namespace
 	struct SItemInstance
 	{
 		int32_t i32ItemSpecIndex;
-		SpacePlanning::EAxisRotation eRotation;
+		SpacePlanningLegacy::EAxisRotation eRotation;
 		Base::TPoint3<float> tpMin;
 		Base::TPoint3<float> tpMax;
 	};
 
-	Base::TPoint3<float> GetRotatedItemSize(const SpacePlanning::SItemSpec<float>& itemSpec, SpacePlanning::EAxisRotation eRotation)
+	Base::TPoint3<float> GetRotatedItemSize(const SpacePlanningLegacy::SItemSpec<float>& itemSpec, SpacePlanningLegacy::EAxisRotation eRotation)
 	{
 		switch(eRotation)
 		{
-		case SpacePlanning::EAxisRotation_XYZ:
+		case SpacePlanningLegacy::EAxisRotation_XYZ:
 			return Base::TPoint3<float>(itemSpec.width, itemSpec.height, itemSpec.depth);
-		case SpacePlanning::EAxisRotation_ZYX:
+		case SpacePlanningLegacy::EAxisRotation_ZYX:
 			return Base::TPoint3<float>(itemSpec.depth, itemSpec.height, itemSpec.width);
-		case SpacePlanning::EAxisRotation_XZY:
+		case SpacePlanningLegacy::EAxisRotation_XZY:
 			return Base::TPoint3<float>(itemSpec.width, itemSpec.depth, itemSpec.height);
-		case SpacePlanning::EAxisRotation_ZXY:
+		case SpacePlanningLegacy::EAxisRotation_ZXY:
 			return Base::TPoint3<float>(itemSpec.depth, itemSpec.width, itemSpec.height);
-		case SpacePlanning::EAxisRotation_YXZ:
+		case SpacePlanningLegacy::EAxisRotation_YXZ:
 			return Base::TPoint3<float>(itemSpec.height, itemSpec.width, itemSpec.depth);
-		case SpacePlanning::EAxisRotation_YZX:
+		case SpacePlanningLegacy::EAxisRotation_YZX:
 			return Base::TPoint3<float>(itemSpec.height, itemSpec.depth, itemSpec.width);
 		}
 
 		return Base::TPoint3<float>(itemSpec.width, itemSpec.height, itemSpec.depth);
 	}
 
-	SItemInstance MakeItemInstance(const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const SpacePlanning::SPlacementInfo& placement)
+	SItemInstance MakeItemInstance(const std::vector<SpacePlanningLegacy::SItemSpec<float>>& vctItemSpecs, const SpacePlanningLegacy::SPlacementInfo& placement)
 	{
 		const Base::TPoint3<float> tpSize = GetRotatedItemSize(vctItemSpecs[placement.i32ItemIndex], placement.eRotation);
 
@@ -155,23 +155,23 @@ namespace
 	}
 
 	// 동일 사양으로 알고리즘 구성 및 학습 // Configure and learn with identical specs
-	CResult ConfigureAndLearn(CSpacePlanningStaticSP& spacePlanningStaticSP, const SpacePlanning::SBinSpec<float>& binSpec,
-	                          const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const std::vector<int32_t>& vctItemCounts)
+	CResult ConfigureAndLearn(CSpacePlanningLegacyStaticSP& spacePlanningLegacyStaticSP, const SpacePlanningLegacy::SBinSpec<float>& binSpec,
+	                          const std::vector<SpacePlanningLegacy::SItemSpec<float>>& vctItemSpecs, const std::vector<int32_t>& vctItemCounts)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
 			// 재학습 시 사양 중복 추가 방지 // Avoid duplicated specs on re-learn
-			spacePlanningStaticSP.Clear();
+			spacePlanningLegacyStaticSP.Clear();
 
-			if((res = spacePlanningStaticSP.AddBinSpec(binSpec)).IsFail())
+			if((res = spacePlanningLegacyStaticSP.AddBinSpec(binSpec)).IsFail())
 				break;
 
 			bool bFailed = false;
 			for(size_t i = 0; i < vctItemSpecs.size(); ++i)
 			{
-				if((res = spacePlanningStaticSP.AddItemSpec(vctItemSpecs[i])).IsFail())
+				if((res = spacePlanningLegacyStaticSP.AddItemSpec(vctItemSpecs[i])).IsFail())
 				{
 					bFailed = true;
 					break;
@@ -181,21 +181,21 @@ namespace
 			if(bFailed)
 				break;
 
-			SpacePlanning::SStaticListParameters params;
+			SpacePlanningLegacy::SStaticListParameters params;
 			params.itemCounts.Resize(static_cast<int64_t>(vctItemCounts.size()));
 			for(size_t i = 0; i < vctItemCounts.size(); ++i)
 				params.itemCounts[static_cast<int64_t>(i)] = vctItemCounts[i];
 
-			if((res = spacePlanningStaticSP.SetStaticListParameters(params)).IsFail() ||
-			   (res = spacePlanningStaticSP.EnableImmediateScoreEvaluation(false)).IsFail())
+			if((res = spacePlanningLegacyStaticSP.SetStaticListParameters(params)).IsFail() ||
+			   (res = spacePlanningLegacyStaticSP.EnableImmediateScoreEvaluation(false)).IsFail())
 				break;
 
-			if((res = spacePlanningStaticSP.Learn()).IsFail() ||
-			   (res = spacePlanningStaticSP.SetExecutionMode(SpacePlanning::EExecutionMode_EvaluateScore)).IsFail() ||
-			   (res = spacePlanningStaticSP.Execute()).IsFail())
+			if((res = spacePlanningLegacyStaticSP.Learn()).IsFail() ||
+			   (res = spacePlanningLegacyStaticSP.SetExecutionMode(SpacePlanningLegacy::EExecutionMode_EvaluateScore)).IsFail() ||
+			   (res = spacePlanningLegacyStaticSP.Execute()).IsFail())
 				break;
 
-			if(!spacePlanningStaticSP.HasValidOptimalStrategy())
+			if(!spacePlanningLegacyStaticSP.HasValidOptimalStrategy())
 				res = EResult_NoResult;
 		}
 		while(false);
@@ -204,8 +204,8 @@ namespace
 	}
 
 	// 캐시가 유효하면 Load, 아니면 Learn 후 Save // Load a valid cache, otherwise learn and save
-	CResult LearnOrLoadModel(CSpacePlanningStaticSP& spacePlanningStaticSP, const CFLString<wchar_t>& flsCache, const CFLString<wchar_t>& flsSource,
-	                         const SpacePlanning::SBinSpec<float>& binSpec, const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs,
+	CResult LearnOrLoadModel(CSpacePlanningLegacyStaticSP& spacePlanningLegacyStaticSP, const CFLString<wchar_t>& flsCache, const CFLString<wchar_t>& flsSource,
+	                         const SpacePlanningLegacy::SBinSpec<float>& binSpec, const std::vector<SpacePlanningLegacy::SItemSpec<float>>& vctItemSpecs,
 	                         const std::vector<int32_t>& vctItemCounts)
 	{
 		CResult res = EResult_UnknownError;
@@ -213,10 +213,10 @@ namespace
 		// 캐시가 소스보다 최신이면 학습 결과를 불러옴 // Load the learned result from a newer cache
 		if(IsCacheUpToDate(flsCache, flsSource))
 		{
-			res = spacePlanningStaticSP.Load(flsCache);
+			res = spacePlanningLegacyStaticSP.Load(flsCache);
 
 			// PartialOK 는 파라미터만 로드된 상태이므로 재학습 필요 // PartialOK means parameters were loaded but learning is required
-			if(res.IsOK() && spacePlanningStaticSP.IsLearned() && spacePlanningStaticSP.HasValidOptimalStrategy())
+			if(res.IsOK() && spacePlanningLegacyStaticSP.IsLearned() && spacePlanningLegacyStaticSP.HasValidOptimalStrategy())
 			{
 				wprintf(L"Loaded cached model: %s\n", flsCache.GetString());
 				return res;
@@ -224,11 +224,11 @@ namespace
 		}
 
 		// ConfigureAndLearn 이 Clear 하므로 부분 로드 상태여도 안전 // ConfigureAndLearn clears any partial-load state
-		if((res = ConfigureAndLearn(spacePlanningStaticSP, binSpec, vctItemSpecs, vctItemCounts)).IsFail())
+		if((res = ConfigureAndLearn(spacePlanningLegacyStaticSP, binSpec, vctItemSpecs, vctItemCounts)).IsFail())
 			return res;
 
 		// 저장 실패는 예제 진행에 치명적이지 않으므로 경고만 출력 // Save failure is non-fatal for this example
-		const CResult resSave = spacePlanningStaticSP.Save(flsCache);
+		const CResult resSave = spacePlanningLegacyStaticSP.Save(flsCache);
 		if(resSave.IsFail())
 			wprintf(L"Warning: failed to cache model (%s): %s\n", flsCache.GetString(), resSave.GetString());
 		else
@@ -238,13 +238,13 @@ namespace
 	}
 
 	// 학습된 알고리즘에서 world 좌표 변환기 구성 // Build a world-space coordinate converter from a learned algorithm
-	CResult SetupConverter(const CSpacePlanningBaseSP& spacePlanningBaseSP, CSpacePlanningCoordinateConverterSP& converter, float f32WorldXOffset)
+	CResult SetupConverter(const CSpacePlanningLegacyBaseSP& spacePlanningLegacyBaseSP, CSpacePlanningLegacyCoordinateConverterSP& converter, float f32WorldXOffset)
 	{
 		CResult res = EResult_UnknownError;
 
 		do
 		{
-			if((res = spacePlanningBaseSP.GetCoordinateConverter(converter)).IsFail())
+			if((res = spacePlanningLegacyBaseSP.GetCoordinateConverter(converter)).IsFail())
 				break;
 
 			const Base::TPoint3<float> tpWorldPivot(f32WorldXOffset, 0.f, 0.f);
@@ -255,7 +255,7 @@ namespace
 			if((res = converter.SetBinTransform(0, tpWorldPivot, tpBinPivot, tpDirectionZ, tpUpY)).IsFail())
 				break;
 
-			const int32_t i32ItemCount = spacePlanningBaseSP.GetItemSpecCount();
+			const int32_t i32ItemCount = spacePlanningLegacyBaseSP.GetItemSpecCount();
 			bool bFailed = false;
 			for(int32_t i = 0; i < i32ItemCount; ++i)
 			{
@@ -277,12 +277,12 @@ namespace
 	}
 
 	// 상자 상태를 렌더링용 배치 배열로 변환 // Convert bin state into a placement array for rendering
-	void BuildPlacementArray(const SBinState& bin, SpacePlanning::CFLPlacementInfoArray& flpaOut)
+	void BuildPlacementArray(const SBinState& bin, SpacePlanningLegacy::CFLPlacementInfoArray& flpaOut)
 	{
 		flpaOut.Clear();
 		for(size_t i = 0; i < bin.vctItems.size(); ++i)
 		{
-			SpacePlanning::SPlacementInfo placement;
+			SpacePlanningLegacy::SPlacementInfo placement;
 			placement.i32BinIndex = 0;
 			placement.i32ItemIndex = bin.vctItems[i].i32ItemSpecIndex;
 			placement.eRotation = bin.vctItems[i].eRotation;
@@ -292,7 +292,7 @@ namespace
 	}
 
 	// 지정한 상자 상태를 뷰에 그림 // Draw a bin state into the view
-	CResult PushBinToView(CGUIView3DWrap& view3D, CSpacePlanningCoordinateConverterSP& converter, const SBinState& bin)
+	CResult PushBinToView(CGUIView3DWrap& view3D, CSpacePlanningLegacyCoordinateConverterSP& converter, const SBinState& bin)
 	{
 		CResult res = EResult_UnknownError;
 
@@ -312,7 +312,7 @@ namespace
 				break;
 			}
 
-			SpacePlanning::CFLPlacementInfoArray flpaItems;
+			SpacePlanningLegacy::CFLPlacementInfoArray flpaItems;
 			BuildPlacementArray(bin, flpaItems);
 
 			CFL3DObjectGroup flogItems;
@@ -334,8 +334,8 @@ namespace
 	}
 
 	// source 의 상단 물품을 dstAlg 추천 위치로 모두 이송 // Move all top-pickable source items to destination recommendations
-	CResult TransferAllItems(SBinState& srcBin, CSpacePlanningStaticSP& dstAlg, SBinState& dstBin,
-	                         const std::vector<SpacePlanning::SItemSpec<float>>& vctItemSpecs, const wchar_t* pwcsLabel,
+	CResult TransferAllItems(SBinState& srcBin, CSpacePlanningLegacyStaticSP& dstAlg, SBinState& dstBin,
+	                         const std::vector<SpacePlanningLegacy::SItemSpec<float>>& vctItemSpecs, const wchar_t* pwcsLabel,
 	                         const std::function<void()>& fnOnStep)
 	{
 		CResult res = EResult_UnknownError;
@@ -345,7 +345,7 @@ namespace
 			if((res = dstAlg.ClearInteractiveStates()).IsFail())
 				break;
 
-			if((res = dstAlg.SetExecutionMode(SpacePlanning::EExecutionMode_Interactive)).IsFail() ||
+			if((res = dstAlg.SetExecutionMode(SpacePlanningLegacy::EExecutionMode_Interactive)).IsFail() ||
 			   (res = dstAlg.Execute()).IsFail())
 				break;
 
@@ -370,7 +370,7 @@ namespace
 			while(!srcBin.vctItems.empty())
 			{
 				// 목적지 추천 물품/위치 조회 // Get the next destination recommendation
-				SpacePlanning::SPlacementInfo placement;
+				SpacePlanningLegacy::SPlacementInfo placement;
 				if((res = dstAlg.GetRecommendedNextPlacement(placement)).IsFail())
 					break;
 
@@ -428,11 +428,11 @@ int main()
 	do
 	{
 		// 물품 사양과 개수 설정 // Set item specs and counts
-		std::vector<SpacePlanning::SItemSpec<float>> vctItemSpecs;
-		vctItemSpecs.push_back(SpacePlanning::SItemSpec<float>{ 3.0f, 3.0f, 4.0f, 1.f, SpacePlanning::ERotationAllowance_VerticalAxisOnly });
-		vctItemSpecs.push_back(SpacePlanning::SItemSpec<float>{ 2.0f, 4.3f, 5.9f, 1.f, SpacePlanning::ERotationAllowance_VerticalAxisOnly });
-		vctItemSpecs.push_back(SpacePlanning::SItemSpec<float>{ 4.0f, 3.0f, 3.5f, 1.f, SpacePlanning::ERotationAllowance_VerticalAxisOnly });
-		vctItemSpecs.push_back(SpacePlanning::SItemSpec<float>{ 5.0f, 3.0f, 2.5f, 1.f, SpacePlanning::ERotationAllowance_FullRotation });
+		std::vector<SpacePlanningLegacy::SItemSpec<float>> vctItemSpecs;
+		vctItemSpecs.push_back(SpacePlanningLegacy::SItemSpec<float>{ 3.0f, 3.0f, 4.0f, 1.f, SpacePlanningLegacy::ERotationAllowance_VerticalAxisOnly });
+		vctItemSpecs.push_back(SpacePlanningLegacy::SItemSpec<float>{ 2.0f, 4.3f, 5.9f, 1.f, SpacePlanningLegacy::ERotationAllowance_VerticalAxisOnly });
+		vctItemSpecs.push_back(SpacePlanningLegacy::SItemSpec<float>{ 4.0f, 3.0f, 3.5f, 1.f, SpacePlanningLegacy::ERotationAllowance_VerticalAxisOnly });
+		vctItemSpecs.push_back(SpacePlanningLegacy::SItemSpec<float>{ 5.0f, 3.0f, 2.5f, 1.f, SpacePlanningLegacy::ERotationAllowance_FullRotation });
 
 		std::vector<int32_t> vctItemCounts;
 		vctItemCounts.push_back(4);
@@ -440,37 +440,37 @@ int main()
 		vctItemCounts.push_back(3);
 		vctItemCounts.push_back(3);
 
-		const SpacePlanning::SBinSpec<float> binSpecA = { 9.f, 12.f, 10.f };
-		const SpacePlanning::SBinSpec<float> binSpecB = { 10.f, 11.f, 9.f };
+		const SpacePlanningLegacy::SBinSpec<float> binSpecA = { 9.f, 12.f, 10.f };
+		const SpacePlanningLegacy::SBinSpec<float> binSpecB = { 10.f, 11.f, 9.f };
 
 		// A/B 상자를 서로 다른 사양으로 학습 // Learn bins A/B with different specs
-		CSpacePlanningStaticSP spacePlanningStaticSPA;
-		CSpacePlanningStaticSP spacePlanningStaticSPB;
+		CSpacePlanningLegacyStaticSP spacePlanningLegacyStaticSPA;
+		CSpacePlanningLegacyStaticSP spacePlanningLegacyStaticSPB;
 
 		// 모델 캐시 파일 설정 // Set model cache files
 		const CFLString<wchar_t> flsSource = GetExecutablePath();
 		CFLString<wchar_t> flsCacheA, flsCacheB;
-		flsCacheA.Format(L"SpacePlanningStaticRoundTrip_A.%s", spacePlanningStaticSPA.GetFileExtension());
-		flsCacheB.Format(L"SpacePlanningStaticRoundTrip_B.%s", spacePlanningStaticSPB.GetFileExtension());
+		flsCacheA.Format(L"SpacePlanningLegacyStaticRoundTrip_A.%s", spacePlanningLegacyStaticSPA.GetFileExtension());
+		flsCacheB.Format(L"SpacePlanningLegacyStaticRoundTrip_B.%s", spacePlanningLegacyStaticSPB.GetFileExtension());
 
-		if((res = LearnOrLoadModel(spacePlanningStaticSPA, flsCacheA, flsSource, binSpecA, vctItemSpecs, vctItemCounts)).IsFail())
+		if((res = LearnOrLoadModel(spacePlanningLegacyStaticSPA, flsCacheA, flsSource, binSpecA, vctItemSpecs, vctItemCounts)).IsFail())
 		{
 			ErrorPrint(res, "Failed to prepare model for bin A.\n");
 			break;
 		}
 
-		if((res = LearnOrLoadModel(spacePlanningStaticSPB, flsCacheB, flsSource, binSpecB, vctItemSpecs, vctItemCounts)).IsFail())
+		if((res = LearnOrLoadModel(spacePlanningLegacyStaticSPB, flsCacheB, flsSource, binSpecB, vctItemSpecs, vctItemCounts)).IsFail())
 		{
 			ErrorPrint(res, "Failed to prepare model for bin B.\n");
 			break;
 		}
 
 		// A/B 를 world 좌표계에서 나란히 배치 // Place A/B side by side in world coordinates
-		CSpacePlanningCoordinateConverterSP converterA;
-		CSpacePlanningCoordinateConverterSP converterB;
+		CSpacePlanningLegacyCoordinateConverterSP converterA;
+		CSpacePlanningLegacyCoordinateConverterSP converterB;
 
-		if((res = SetupConverter(spacePlanningStaticSPA, converterA, 0.f)).IsFail() ||
-		   (res = SetupConverter(spacePlanningStaticSPB, converterB, 18.f)).IsFail())
+		if((res = SetupConverter(spacePlanningLegacyStaticSPA, converterA, 0.f)).IsFail() ||
+		   (res = SetupConverter(spacePlanningLegacyStaticSPB, converterB, 18.f)).IsFail())
 		{
 			ErrorPrint(res, "Failed to set up coordinate converters.\n");
 			break;
@@ -480,8 +480,8 @@ int main()
 		SBinState binA;
 		SBinState binB;
 
-		SpacePlanning::SLearnedPlacementResults learnedA;
-		if((res = spacePlanningStaticSPA.GetLearnedPlacements(learnedA)).IsFail())
+		SpacePlanningLegacy::SLearnedPlacementResults learnedA;
+		if((res = spacePlanningLegacyStaticSPA.GetLearnedPlacements(learnedA)).IsFail())
 		{
 			ErrorPrint(res, "Failed to get learned placements for bin A.\n");
 			break;
@@ -489,7 +489,7 @@ int main()
 
 		for(int64_t i = 0; i < learnedA.placements.GetCount(); ++i)
 		{
-			const SpacePlanning::SPlacementInfo& p = learnedA.placements[i];
+			const SpacePlanningLegacy::SPlacementInfo& p = learnedA.placements[i];
 			binA.AddInstance(MakeItemInstance(vctItemSpecs, p));
 		}
 
@@ -536,7 +536,7 @@ int main()
 
 		// A -> B 이송 // Transfer A -> B
 		wprintf(L"Starting transfer A->B.\n");
-		if((res = TransferAllItems(binA, spacePlanningStaticSPB, binB, vctItemSpecs, L"A->B", fnRender)).IsFail())
+		if((res = TransferAllItems(binA, spacePlanningLegacyStaticSPB, binB, vctItemSpecs, L"A->B", fnRender)).IsFail())
 		{
 			if(view3DResult.IsAvailable())
 				ErrorPrint(res, "Transfer A->B failed.\n");
@@ -548,7 +548,7 @@ int main()
 
 		// B -> A 이송 (왕복) // Transfer B -> A (round trip)
 		wprintf(L"Starting transfer B->A.\n");
-		if((res = TransferAllItems(binB, spacePlanningStaticSPA, binA, vctItemSpecs, L"B->A", fnRender)).IsFail())
+		if((res = TransferAllItems(binB, spacePlanningLegacyStaticSPA, binA, vctItemSpecs, L"B->A", fnRender)).IsFail())
 		{
 			if(view3DResult.IsAvailable())
 				ErrorPrint(res, "Transfer B->A failed.\n");
