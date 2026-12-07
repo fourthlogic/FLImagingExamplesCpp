@@ -269,6 +269,22 @@
         - The example of an algorithm that estimates underlying distribution of a point cloud and augments the data using uniform random sampling.
         - 포인트 클라우드의 기저 분포를 추정하여 균등난수추출을 통해 데이터를 증강하는 알고리즘 예제.
 
+  - [Space Planning]
+
+    - [Space Planning Static SP]
+      - SpacePlanningStaticSP
+        - Compare three score-evaluation cases and display placements in world coordinates.
+        - 세 점수 평가 케이스를 비교하고 월드 좌표의 배치 결과를 표시하는 예제.
+
+      - SpacePlanningStaticRoundTripSP
+        - Move top-pickable items between two calibrated pallets and back.
+        - 두 캘리브레이션된 팔레트 사이에서 맨 위 품목을 왕복 이동하는 예제.
+
+    - [Space Planning Dynamic SP]
+      - SpacePlanningDynamicSP
+        - Place arriving items interactively on a calibrated pallet.
+        - 캘리브레이션된 팔레트에 도착하는 아이템을 순차 배치하는 예제.
+
   - [Space Planning Legacy]
   
     - [Space Planning Legacy Static SP]
