@@ -24,7 +24,7 @@ int main()
 		CResult res = EResult_UnknownError;
 
 		// 이미지 로드 // Loads image
-		if(IsFail(res = fliSourceImage.Load(L"../../ExampleImages/ChannelMean/Color.flif")))
+		if(IsFail(res = fliSourceImage.Load(L"../../ExampleImages/OperationChannelMean/Color.flif")))
 		{
 			ErrorPrint(res, "Failed to load the image file.\n");
 			break;

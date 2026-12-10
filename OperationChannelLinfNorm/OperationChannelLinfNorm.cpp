@@ -27,7 +27,7 @@ int main()
 	do
 	{
 		// 이미지 로드 // Loads image
-		if(IsFail(res = arrFliImage[EImageType_Source].Load(L"../../ExampleImages/ChannelLinfNorm/Coord.flif")))
+		if(IsFail(res = arrFliImage[EImageType_Source].Load(L"../../ExampleImages/OperationChannelLinfNorm/Coord.flif")))
 		{
 			ErrorPrint(res, "Failed to load the image file.\n");
 			break;

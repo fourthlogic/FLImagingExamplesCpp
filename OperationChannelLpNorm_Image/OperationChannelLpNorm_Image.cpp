@@ -28,13 +28,13 @@ int main()
 	do
 	{
 		// 이미지 로드 // Loads image
-		if(IsFail(res = arrFliImage[EImageType_Source].Load(L"../../ExampleImages/ChannelLpNorm/Coord.flif")))
+		if(IsFail(res = arrFliImage[EImageType_Source].Load(L"../../ExampleImages/OperationChannelLpNorm/Coord.flif")))
 		{
 			ErrorPrint(res, "Failed to load the image file.\n");
 			break;
 		}
 
-		if(IsFail(res = arrFliImage[EImageType_Operand].Load(L"../../ExampleImages/ChannelLpNorm/Gradation.flif")))
+		if(IsFail(res = arrFliImage[EImageType_Operand].Load(L"../../ExampleImages/OperationChannelLpNorm/Gradation.flif")))
 		{
 			ErrorPrint(res, "Failed to load the image file.\n");
 			break;
