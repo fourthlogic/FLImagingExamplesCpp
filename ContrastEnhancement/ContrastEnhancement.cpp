@@ -95,8 +95,6 @@ int main()
 		if((res = contrastEnhancement.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Contrast Enhancement.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

@@ -83,8 +83,6 @@ int main()
 		if((res = operationChannelSum.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operation Channel Sum.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

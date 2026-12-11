@@ -83,8 +83,6 @@ int main()
 		if((res = operationChannelMax.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operation Channel Max.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

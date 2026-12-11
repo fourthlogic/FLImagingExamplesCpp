@@ -89,8 +89,6 @@ int main()
 		if((res = operationChannelLinearCombination.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operation Channel Linear Combination.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

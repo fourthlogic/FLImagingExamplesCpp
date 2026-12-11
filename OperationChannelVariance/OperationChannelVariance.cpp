@@ -83,8 +83,6 @@ int main()
 		if((res = operationChannelVariance.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operation Channel Variance.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

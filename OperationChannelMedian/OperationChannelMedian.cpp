@@ -83,8 +83,6 @@ int main()
 		if((res = operationChannelMedian.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operaiton Channel Median.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

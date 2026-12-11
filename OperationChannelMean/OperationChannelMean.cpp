@@ -83,8 +83,6 @@ int main()
 		if((res = operationChannelMean.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operation Channel Mean.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

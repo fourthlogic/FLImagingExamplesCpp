@@ -83,8 +83,6 @@ int main()
 		if((res = operationChannelMin.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operation Channel Min.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 

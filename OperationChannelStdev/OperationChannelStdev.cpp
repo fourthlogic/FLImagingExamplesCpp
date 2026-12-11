@@ -83,8 +83,6 @@ int main()
 		if((res = operationChannelStdev.Execute()).IsFail())
 		{
 			ErrorPrint(res, "Failed to execute Operation Channel Stdev.\n");
-
-			ErrorPrint(res, "\n");
 			break;
 		}
 
