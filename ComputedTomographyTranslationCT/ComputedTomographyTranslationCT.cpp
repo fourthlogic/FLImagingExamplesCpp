@@ -171,7 +171,8 @@ int main()
 		layer3D.Clear();
 
 		// 이미지 뷰 정보 표시 // Display image view information
-		CFLPoint<double> flp = new CFLPoint<double>();
+		CFLPoint<double> flp(0, 0);
+
 		if((res = layerSrc.DrawTextCanvas(flp, L"Source Image", YELLOW, BLACK, 20)).IsFail() ||
 		   (res = layerDst.DrawTextCanvas(flp, L"Destination Image", YELLOW, BLACK, 20)).IsFail() ||
 		   (res = layerDstSino.DrawTextCanvas(flp, L"Destination Sinogram Image", YELLOW, BLACK, 20)).IsFail() ||
