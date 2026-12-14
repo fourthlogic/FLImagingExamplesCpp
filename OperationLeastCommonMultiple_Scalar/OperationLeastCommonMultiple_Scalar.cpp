@@ -112,7 +112,7 @@ int main()
 		layerDst1.Clear();
 
 		// View 정보를 디스플레이 합니다. // Display View information.
-		CFLPoint<double> flpPoint = new CFLPoint<double>(0, 0);
+		CFLPoint<double> flpPoint(0, 0);
 		if((res = layerSrc.DrawTextCanvas(flpPoint, L"Source Image", YELLOW, BLACK, 30)).IsFail() ||
 		   (res = layerDst0.DrawTextCanvas(flpPoint, L"Destination Image(LCM 5)", YELLOW, BLACK, 30)).IsFail() ||
 		   (res = layerDst1.DrawTextCanvas(flpPoint, L"Destination Image(LCM 17)", YELLOW, BLACK, 30)).IsFail())
