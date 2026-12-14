@@ -188,7 +188,7 @@ int main()
 		layerDst.Clear();
 
 		// 이미지 뷰 정보 표시 // Display image view information
-		CFLPoint<double> flp = new CFLPoint<double>();
+		CFLPoint<double> flp(0, 0);
 		if((res = layerLrn0.DrawTextCanvas(flp, L"Learn Image[0]", YELLOW, BLACK, 20)).IsFail() ||
 		   (res = layerLrn1.DrawTextCanvas(flp, L"Learn Image[1]", YELLOW, BLACK, 20)).IsFail() ||
 		   (res = layerSrc0.DrawTextCanvas(flp, L"Source Image[0]", YELLOW, BLACK, 20)).IsFail() ||
