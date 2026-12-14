@@ -90,7 +90,7 @@ int main()
 		layerSrc.SetAutoClearMode(ELayerAutoClearMode_PageChanged, false);
 
 		// View 정보를 디스플레이 합니다. // Display View information.
-		CFLPoint<double> flpPoint = new CFLPoint<double>(0, 0);
+		CFLPoint<double> flpPoint;
 		if((res = (layerSrc.DrawTextCanvas(flpPoint, L"Source Image", YELLOW, BLACK, 30))).IsFail() ||
 		   (res = layerDst.DrawTextCanvas(flpPoint, L"Destination Image", YELLOW, BLACK, 30)).IsFail())
 		{

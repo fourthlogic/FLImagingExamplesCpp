@@ -119,7 +119,7 @@ int main()
 		layer3D.Clear();
 
 		// 이미지 뷰 정보 표시 // Display image view information
-		CFLPoint<double> flp = new CFLPoint<double>();
+		CFLPoint<double> flp;
 		if((res = layerSrc.DrawTextCanvas(flp, L"Source Image", YELLOW, BLACK, 20)).IsFail() ||
 		   (res = layerDst.DrawTextCanvas(flp, L"Destination Height Map Image", YELLOW, BLACK, 20)).IsFail() ||
 		   (res = layer3D.DrawTextCanvas(flp, L"Destination Object", YELLOW, BLACK, 20)).IsFail())
