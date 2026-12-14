@@ -124,7 +124,7 @@ int main()
 					f64RandomX = f64RandomX > 0 ? -f64RandomX : f64RandomX;
 
 	           // Grid Index와 같은 좌표에서 미세한 랜덤 값을 부여해서 좌표를 왜곡 // Distort coordinates by giving fine random values at the same coordinates as Grid Index 
-				CFLPoint<double> flpDistortion = new CFLPoint<double>((flpGridIndex.x + f64RandomX) * f64ScaleX, (flpGridIndex.y + f64RandomY) * f64ScaleY);
+				CFLPoint<double> flpDistortion ((flpGridIndex.x + f64RandomX) * f64ScaleX, (flpGridIndex.y + f64RandomY) * f64ScaleY);
 
 				flpaSourcePoints.PushBack(flpSource);
 				flpaDestinationPoints.PushBack(flpDistortion);
