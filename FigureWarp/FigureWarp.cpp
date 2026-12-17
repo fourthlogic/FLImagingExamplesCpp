@@ -74,7 +74,7 @@ int main()
 			ErrorPrint(cResult, "Failed to load the figure file.\n");
 			break;
 		}
-		
+
 
 		// Source Figure의 각 꼭지점을 SourceRegion Quad로 생성
 		// Each vertex of the source figure is created as a SourceRegion Quad
@@ -87,15 +87,27 @@ int main()
 		wprintf(L"Target Quad Region : %s\n\n", CFigureUtilities::ConvertFigureObjectToString(flqTargetRegion).GetString());
 
 		// Warp 결과를 받아올 FigureArray // FigureArray to receive the warp result
-		CFLFigureArray flfaResult;
+		CFLFigureArray flfaResultShell;
 
 		// Perspective Type으로 Warp 함수 동작 (Perspective, Bilinear 두 타입으로 함수 동작 가능)
 		// Warp function works with perspective type (function can be operated with two types, perspective and bilinear)
-		if(IsFail(cResult = flfaSource.Warp(flqSourceRegion, flqTargetRegion, flfaResult, EWarpingType_Perspective)))
+		if(IsFail(cResult = flfaSource.Warp(flqSourceRegion, flqTargetRegion, flfaResultShell, EWarpingType_Perspective)))
 		{
 			ErrorPrint(cResult, "Failed to process.\n");
 			break;
 		}
+
+		// 껍질 안의 실제 결과 FigureArray를 얻어옴
+		// Get the actual result FigureArray inside the shell
+		const CFLFigureArray* pFlfaResult = static_cast<const CFLFigureArray*>(flfaResultShell.Back());
+
+		if(!pFlfaResult)
+		{
+			ErrorPrint(cResult, "Result is empty.\n");
+			break;
+		}
+
+		const CFLFigureArray& flfaResult = *pFlfaResult;
 
 		// Source Figure 그리기 // Draw the Source Figure
 		if(IsFail(cResult = layer[0].DrawFigureImage(&flfaSource, YELLOW, 3)))
@@ -126,7 +138,7 @@ int main()
 		}
 
 		// Source와 Warp Result Point를 Console 창에 출력 // Output the Source and Warp Result Point to the console window
-		for(int i = 0 ; i < flfaSource.GetCount(); ++i)
+		for(int32_t i = 0; i < flfaSource.GetCount(); ++i)
 		{
 			CFLFigure* pFlfSource = flfaSource.GetAt(i);
 			CFLFigure* pFlfTarget = flfaResult.GetAt(i);
