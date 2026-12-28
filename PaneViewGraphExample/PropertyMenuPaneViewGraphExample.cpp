@@ -130,7 +130,7 @@ CPropertyItemButtonClickProcedure* FLImaging::GUI::CPropertyMenuPaneViewGraphExa
 				CGUIManagerPane::ShowPaneViewGraph(true, pGrid1->GetCtrlValue(1, 1).ToInt32());
 			else
 			{
-				std::vector<CGUIPaneBase*> vctPaneViewGraph;
+				Base::StdVectorFLHeap<CGUIPaneBase*> vctPaneViewGraph;
 				// Retrieve all pane instances matching the requested name.
 				// 요청된 이름과 일치하는 모든 패널 인스턴스를 검색합니다.
 				CGUIManagerPane::FindPanesByName(pGrid1->GetCtrlValue(1, 1), vctPaneViewGraph);
@@ -184,7 +184,7 @@ CPropertyItemButtonClickProcedure* FLImaging::GUI::CPropertyMenuPaneViewGraphExa
 				CGUIManagerPane::DestroyPaneViewGraph(pGrid1->GetCtrlValue(1, 1).ToInt32());
 			else
 			{
-				std::vector<CGUIPaneBase*> vctPaneViewGraph;
+				Base::StdVectorFLHeap<CGUIPaneBase*> vctPaneViewGraph;
 				// Retrieve all pane instances matching the specified name for destruction.
 				// 소멸시킬 목적으로 지정된 이름과 일치하는 모든 패널 인스턴스를 검색합니다.
 				CGUIManagerPane::FindPanesByName(pGrid1->GetCtrlValue(1, 1), vctPaneViewGraph);
