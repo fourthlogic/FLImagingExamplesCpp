@@ -232,13 +232,15 @@ CPropertyButtonClickProcedure* FLImaging::GUI::CPropertyMenuFullyConnectedXOR::T
 			tsrB2.EnableReference(false);
 			tsrB2.SetValueAttribute(EValueAttribute_Variable);
 
+			FLImaging::Base::StdVectorFLHeap<int64_t> vctReduceAxes = { 0 };
+
 			// XOR Graph Layer 생성
 			CCGFNodeVar(gfLayer0, CCGFSigmoid(CCGFAffine(gfPlaceHolderX, tsrW1, tsrB1)));
 			CCGFNodeVar(gfLayerH1, CCGFSigmoid(CCGFAffine(gfLayer0, tsrWH1, tsrBH1)));
 			CCGFNodeVar(gfLayerH2, CCGFSigmoid(CCGFAffine(gfLayerH1, tsrWH2, tsrBH2)));
 			CCGFNodeVar(gfHypothesis, CCGFSigmoid(CCGFAffine(gfLayerH2, tsrW2, tsrB2)));
-			CCGFNodeVar(gfCost, CCGFMultiply(CCGFReduceMean(CCGFAdd(CCGFMultiply(gfPlaceHolderY, CCGFLog(gfHypothesis)), CCGFMultiply(CCGFSubtract(1, gfPlaceHolderY), CCGFLog(CCGFSubtract(1, gfHypothesis)))), {0}), -1));
-
+			CCGFNodeVar(gfCost, CCGFMultiply(CCGFReduceMean(CCGFAdd(CCGFMultiply(gfPlaceHolderY, CCGFLog(gfHypothesis)), CCGFMultiply(CCGFSubtract(1.f, gfPlaceHolderY), CCGFLog(CCGFSubtract(1.f, gfHypothesis)))), vctReduceAxes), -1.f));
+			
 			COptimizer<float> optm;
 			CLRSConstant<float> lrs;
 			CValidatorForClassifier<float> validator;
