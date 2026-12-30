@@ -281,6 +281,9 @@ int main()
 		// 이미지 뷰, 3D 뷰가 종료될 때 까지 기다림
 		while(arrView3DLearn[0].IsAvailable() && arrView3DLearn[1].IsAvailable() && arrView3DLearn[2].IsAvailable() && view3DSource.IsAvailable() && view3DDst.IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3DSource.Destroy();
+		view3DDst.Destroy();
 	}
 	while(false);
 

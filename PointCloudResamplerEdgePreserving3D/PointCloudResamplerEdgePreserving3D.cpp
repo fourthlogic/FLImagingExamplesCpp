@@ -163,6 +163,11 @@ int main()
 		// 이미지 뷰, 3D 뷰가 종료될 때 까지 기다림
 		while(view3DSource.IsAvailable() && arr3DView[0].IsAvailable() && arr3DView[1].IsAvailable() && arr3DView[2].IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3DSource.Destroy();
+
+		for(int32_t i = 0; i < 3; ++i)
+			arr3DView[i].Destroy();
 	}
 	while(false);
 

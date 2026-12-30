@@ -112,6 +112,11 @@ int main()
 		// 뷰가 종료될 때까지 기다림 // Wait for the view to close
 		while(view3DDst.IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3DDst.Destroy();
+
+		for(int32_t i = 0; i < i32SourceCount; ++i)
+			arrSourceView[i].Destroy();
 	}
 	while(false);
 

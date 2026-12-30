@@ -168,6 +168,9 @@ int main() {
 		// 뷰가 종료될 때까지 기다림 // Wait for the views to close
 		while(view3DSrc.IsAvailable() && view3DResult.IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3DSrc.Destroy();
+		view3DResult.Destroy();
 	}
 	while(false);
 

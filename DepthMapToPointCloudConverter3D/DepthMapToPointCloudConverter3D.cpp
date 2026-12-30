@@ -151,6 +151,10 @@ int main()
 		// 이미지 뷰가 종료될 때 까지 기다림
 		while(viewDepthImage.IsAvailable() && viewTextureImage.IsAvailable() && view3D.IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3D.Destroy();
+		viewDepthImage.Destroy();
+		viewTextureImage.Destroy();
 	}
 	while(false);
 

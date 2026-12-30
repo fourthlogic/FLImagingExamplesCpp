@@ -120,6 +120,9 @@ int main()
 		// 3D 뷰가 종료될 때 까지 기다림 // Wait for the 3D view to close
 		while(view3DReference.IsAvailable() && view3DMeasurement.IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3DReference.Destroy();
+		view3DMeasurement.Destroy();
 	}
 	while(false);
 

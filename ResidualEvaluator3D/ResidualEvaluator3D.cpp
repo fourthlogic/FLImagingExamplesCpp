@@ -143,6 +143,9 @@ int main()
 		// 이미지 뷰, 3D 뷰가 종료될 때 까지 기다림
 		while(view3DTarget.IsAvailable() && view3DReference.IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3DTarget.Destroy();
+		view3DReference.Destroy();
 	}
 	while(false);
 

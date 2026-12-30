@@ -192,6 +192,10 @@ int main()
 		// 이미지 뷰, 3D 뷰가 종료될 때 까지 기다림
 		while(view3DNoiseResult.IsAvailable() && view3DSmoothingResult.IsAvailable() && view3DDenoisingResult.IsAvailable())
 			CThreadUtilities::Sleep(1);
+
+		view3DNoiseResult.Destroy();
+		view3DSmoothingResult.Destroy();
+		view3DDenoisingResult.Destroy();
 	}
 	while(false);
 
