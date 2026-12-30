@@ -51,6 +51,8 @@ int main() {
 		// Set the normal similarity, minimum surface coverage and sort criterion
 		if((res = cylinderDetector3D.SetSourceObject(floSrcObject)).IsFail() ||
 		   (res = cylinderDetector3D.SetMaxCount(9)).IsFail() ||
+		   (res = cylinderDetector3D.EnableInlierCountFilter(true)).IsFail() ||
+		   (res = cylinderDetector3D.EnableSurfaceCoverageFilter(true)).IsFail() ||
 		   (res = cylinderDetector3D.SetMinimumInlierCount(40)).IsFail() ||
 		   (res = cylinderDetector3D.SetFitCosineSimilarity(0.98f)).IsFail() ||
 		   (res = cylinderDetector3D.SetMinimumSurfaceCoverage(0.25f)).IsFail() ||
